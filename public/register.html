@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Register — Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="shell" style="max-width: 420px; padding-top: 80px;">
+  <div style="text-align:center; margin-bottom: 28px;">
+    <div class="topbar brand" style="justify-content:center; border:none; margin:0; padding:0;">
+      Roll<span class="dot">Call</span>
+    </div>
+    <p class="hint" style="margin-top:6px;">Create an account</p>
+  </div>
+
+  <div class="card">
+    <label for="name">Name</label>
+    <input id="name" type="text" placeholder="Jordan Rivera" />
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@school.edu" />
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="At least 8 characters" />
+    <label for="role">I am a</label>
+    <select id="role">
+      <option value="student">Student</option>
+      <option value="instructor">Instructor</option>
+    </select>
+    <button id="registerBtn" style="width:100%;">Create account</button>
+    <div id="status"></div>
+  </div>
+
+  <p class="hint" style="text-align:center; margin-top:18px;">
+    Already have an account? <a href="/index.html">Sign in</a>
+  </p>
+</div>
+
+<script>
+document.getElementById("registerBtn").addEventListener("click", async () => {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+  const statusEl = document.getElementById("status");
+
+  if (!name || !email || !password) {
+    statusEl.innerHTML = `<div class="statusline bad">Fill in every field.</div>`;
+    return;
+  }
+
+  try {
+    const res = await fetch("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password, role }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const messages = {
+        invalid_email: "Enter a valid email address.",
+        weak_password: "Password must be at least 8 characters.",
+        invalid_role: "Choose Student or Instructor.",
+        email_taken: "An account with that email already exists.",
+      };
+      statusEl.innerHTML = `<div class="statusline bad">${messages[data.error] || data.error || "Could not register."}</div>`;
+      return;
+    }
+    statusEl.innerHTML = `<div class="statusline good">Account created. Redirecting to sign in…</div>`;
+    setTimeout(() => (window.location.href = "/index.html"), 1000);
+  } catch (err) {
+    statusEl.innerHTML = `<div class="statusline bad">Could not reach the server.</div>`;
+  }
+});
+</script>
+</body>
+</html>

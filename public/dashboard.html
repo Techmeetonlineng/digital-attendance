@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard — Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">Roll<span class="dot">Call</span></div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a href="/reports.html" class="hint">Reports</a>
+      <span class="role-tag" id="userTag">instructor</span>
+      <button class="secondary" id="logoutBtn" style="padding:6px 12px; font-size:13px;">Sign out</button>
+    </div>
+  </div>
+
+  <!-- Step 1: pick or create a course -->
+  <div class="card" id="courseCard">
+    <h2>Course</h2>
+    <p class="hint">Choose an existing course or start a new one.</p>
+    <label for="courseSelect">Existing courses</label>
+    <select id="courseSelect"><option value="">— none yet —</option></select>
+    <label for="newCourseName">Or create a new course</label>
+    <input id="newCourseName" type="text" placeholder="e.g. CS 301 — Databases" />
+    <button id="createCourseBtn" class="secondary">Add course</button>
+  </div>
+
+  <!-- Roster management -->
+  <div class="card" id="enrollCard">
+    <h2>Roster</h2>
+    <p class="hint">Students must be enrolled before they can check in.</p>
+    <label for="studentEmail">Enroll by email</label>
+    <input id="studentEmail" type="email" placeholder="student@school.edu" />
+    <button id="enrollBtn" class="secondary">Enroll student</button>
+    <div id="enrollStatus"></div>
+
+    <label for="bulkEmails" style="margin-top:20px;">Or bulk-enroll (one email per line, or paste a CSV)</label>
+    <textarea id="bulkEmails" rows="4" placeholder="alice@school.edu&#10;bob@school.edu&#10;carol@school.edu"></textarea>
+    <button id="bulkEnrollBtn" class="secondary">Enroll list</button>
+    <div id="bulkEnrollStatus"></div>
+
+    <table style="margin-top:16px;">
+      <thead><tr><th>Student</th><th>Email</th><th></th></tr></thead>
+      <tbody id="enrollBody"></tbody>
+    </table>
+    <div class="empty" id="enrollEmpty">No students enrolled yet.</div>
+  </div>
+
+  <!-- Step 2: start a session -->
+  <div class="card" id="sessionCard">
+    <h2>Start a session</h2>
+    <p class="hint">Sets the location students must be near to check in.</p>
+    <button id="startSessionBtn" style="width:100%;">Start session at my current location</button>
+    <div id="sessionStatus"></div>
+  </div>
+
+  <!-- Step 3: live QR -->
+  <div class="card" id="qrCard" style="display:none;">
+    <h2>Scan to check in</h2>
+    <p class="hint">The code refreshes automatically — screenshots go stale within seconds.</p>
+    <div class="viewfinder">
+      <svg class="ring" width="280" height="280" viewBox="0 0 280 280">
+        <circle class="track" cx="140" cy="140" r="130"></circle>
+        <circle class="progress" id="ringProgress" cx="140" cy="140" r="130"></circle>
+      </svg>
+      <img id="qrImage" alt="Current QR code" />
+    </div>
+    <div class="countdown-label">Refreshes in <strong id="countdownVal">--</strong>s</div>
+    <button id="endSessionBtn" class="secondary" style="width:100%; margin-top:16px;">End session now</button>
+  </div>
+
+  <!-- Step 4: live roster -->
+  <div class="card" id="rosterCard" style="display:none;">
+    <h2>Live roster</h2>
+    <p class="hint" id="rosterCount">0 checked in</p>
+    <table>
+      <thead><tr><th>Student</th><th>Status</th><th>Time</th></tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+    <div class="empty" id="rosterEmpty">No check-ins yet.</div>
+  </div>
+</div>
+
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

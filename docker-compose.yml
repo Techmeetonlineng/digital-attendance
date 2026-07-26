@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: attendance_user
+      POSTGRES_PASSWORD: attendance_pass
+      POSTGRES_DB: attendance_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendance_user -d attendance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DATABASE_URL: postgres://attendance_user:attendance_pass@postgres:5432/attendance_db
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev_only_change_this_before_any_real_use
+      JWT_EXPIRES_IN: 8h
+      QR_TOKEN_TTL_SECONDS: 20
+      DEFAULT_GEO_RADIUS_METERS: 60
+      SESSION_DEFAULT_DURATION_MINUTES: 120
+    ports:
+      - "3000:3000"
+    # Runs the schema migration on every start — safe to repeat, since
+    # schema.sql is written with CREATE TABLE IF NOT EXISTS throughout.
+    command: sh -c "npm run migrate && node src/server.js"
+
+volumes:
+  postgres_data:
