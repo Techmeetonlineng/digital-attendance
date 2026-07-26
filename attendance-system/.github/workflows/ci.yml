@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: attendance_user
+          POSTGRES_PASSWORD: attendance_pass
+          POSTGRES_DB: attendance_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U attendance_user -d attendance_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://attendance_user:attendance_pass@localhost:5432/attendance_db
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci_test_secret_not_for_real_use
+      JWT_EXPIRES_IN: 8h
+      QR_TOKEN_TTL_SECONDS: 20
+      DEFAULT_GEO_RADIUS_METERS: 60
+      SESSION_DEFAULT_DURATION_MINUTES: 120
+      NODE_ENV: test
+      PORT: 3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Apply schema migration
+        run: npm run migrate
+
+      - name: Start server
+        run: node src/server.js &
+
+      - name: Wait for /health to report ok
+        run: |
+          for i in $(seq 1 15); do
+            status=$(curl -s http://localhost:3000/health | grep -o '"status":"ok"' || true)
+            if [ -n "$status" ]; then
+              echo "Server healthy."
+              exit 0
+            fi
+            echo "Waiting for server ($i/15)…"
+            sleep 2
+          done
+          echo "Server never reported healthy."
+          exit 1
+
+      - name: Smoke test — register, login, create course, create session, issue QR
+        run: |
+          set -e
+          BASE=http://localhost:3000
+
+          # Register an instructor
+          curl -sf -X POST "$BASE/auth/register" \
+            -H "Content-Type: application/json" \
+            -d '{"name":"CI Instructor","email":"ci-instructor@example.com","password":"password123","role":"instructor"}' \
+            > /dev/null
+
+          # Log in and grab the token
+          TOKEN=$(curl -sf -X POST "$BASE/auth/login" \
+            -H "Content-Type: application/json" \
+            -d '{"email":"ci-instructor@example.com","password":"password123"}' \
+            | node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).token')
+
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "undefined" ]; then
+            echo "Login did not return a token."
+            exit 1
+          fi
+
+          # Create a course
+          COURSE_ID=$(curl -sf -X POST "$BASE/courses" \
+            -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+            -d '{"name":"CI Test Course"}' \
+            | node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).course.id')
+
+          # Create a session
+          SESSION_ID=$(curl -sf -X POST "$BASE/sessions" \
+            -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+            -d "{\"courseId\":\"$COURSE_ID\",\"geoLat\":6.5244,\"geoLng\":3.3792}" \
+            | node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).session.id')
+
+          # Issue a QR token — this is the real proof the JWT + Redis TTL path works
+          QR_RESPONSE=$(curl -sf -X POST "$BASE/sessions/$SESSION_ID/qr" \
+            -H "Authorization: Bearer $TOKEN")
+
+          echo "$QR_RESPONSE" | grep -q "qrImageDataUrl" || { echo "QR issuance did not return an image."; exit 1; }
+          echo "Smoke test passed: register -> login -> course -> session -> QR issuance all worked end-to-end."

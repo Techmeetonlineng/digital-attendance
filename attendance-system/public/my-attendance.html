@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>My attendance — Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="shell" style="max-width: 560px;">
+  <div class="topbar">
+    <div class="brand">Roll<span class="dot">Call</span></div>
+    <a href="/scan.html" class="hint">&larr; Back to scan</a>
+  </div>
+
+  <div class="card">
+    <h2>My attendance</h2>
+    <p class="hint">Every check-in you've made, most recent first.</p>
+    <table>
+      <thead><tr><th>Course</th><th>Session</th><th>Status</th></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none;">No check-ins yet — go scan a code.</div>
+  </div>
+</div>
+
+<script>
+const token = localStorage.getItem("attendance_token");
+if (!token) window.location.href = "/index.html";
+
+/** course_name here is set by whoever instructs the course — not
+ *  sanitized server-side beyond "non-empty" — and gets rendered via
+ *  innerHTML below, so it needs escaping same as the other pages. */
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
+fetch("/attendance/mine?limit=200", { headers: { Authorization: `Bearer ${token}` } })
+  .then((res) => res.json())
+  .then((data) => {
+    const body = document.getElementById("body");
+    const empty = document.getElementById("empty");
+    if (!data.attendance || data.attendance.length === 0) {
+      empty.style.display = "block";
+      return;
+    }
+    body.innerHTML = data.attendance
+      .map((a) => {
+        const pillClass = a.status === "present" ? "good" : a.status === "flagged" ? "live" : "bad";
+        const sessionDate = new Date(a.session_starts_at).toLocaleDateString();
+        return `<tr>
+          <td>${escapeHtml(a.course_name)}</td>
+          <td class="mono">${sessionDate}</td>
+          <td><span class="pill ${pillClass}">${a.status}</span></td>
+        </tr>`;
+      })
+      .join("");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Secrets — .env holds JWT_SECRET, DATABASE_URL, etc. Never commit this.
+# Only .env.example (the template, no real values) should be tracked.
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/
+
+# Test/coverage output
+coverage/
+
+# Build artifacts (none currently, but future-proofing)
+dist/
+build/
