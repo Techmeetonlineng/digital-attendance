@@ -56,6 +56,16 @@ function authHeaders() {
   return { Authorization: `Bearer ${token}` };
 }
 
+/** Same escaping helper as dashboard.js — course names and student
+ *  names/emails here come straight from user-registered data (name is
+ *  validated only for "non-empty", email's format check doesn't exclude
+ *  HTML-special characters) and get rendered via innerHTML below. */
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
 function pct(rate) {
   return rate == null ? "—" : `${Math.round(rate * 100)}%`;
 }
@@ -114,7 +124,7 @@ async function loadCourses() {
   const res = await fetch("/courses", { headers: authHeaders() });
   const data = await res.json();
   const select = document.getElementById("courseSelect");
-  select.innerHTML = data.courses.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+  select.innerHTML = data.courses.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
   select.addEventListener("change", () => {
     const opt = select.options[select.selectedIndex];
     currentCourseName = opt ? opt.textContent : "course";
@@ -164,7 +174,7 @@ async function loadReport(courseId) {
     stBody.innerHTML = data.students
       .map(
         (s) => `<tr>
-          <td>${s.name}</td>
+          <td>${escapeHtml(s.name)}</td>
           <td>${s.attended_count} / ${data.totalSessions}</td>
           <td>${pct(s.attendanceRate)}</td>
         </tr>`

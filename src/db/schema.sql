@@ -9,8 +9,13 @@ CREATE TABLE IF NOT EXISTS users (
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   role          TEXT NOT NULL CHECK (role IN ('admin', 'instructor', 'student')),
+  is_active     BOOLEAN NOT NULL DEFAULT true,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Safe to re-run against an existing database that predates this column
+-- (schema.sql runs on every container start — see docker-compose.yml).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;
 
 CREATE TABLE IF NOT EXISTS courses (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -83,8 +88,28 @@ CREATE TABLE IF NOT EXISTS offline_queue (
   synced_at    TIMESTAMPTZ
 );
 
+-- Records every admin action that changes another account's access —
+-- role changes, deactivation, reactivation, deletion. Deliberately does
+-- NOT reference users(id) with a foreign key: an audit record for a
+-- deleted user needs to survive the deletion itself (that's the whole
+-- point — "who deleted this account and when" has to remain answerable
+-- after the account is gone), so actor_id/target_id are plain UUIDs
+-- with the email/name captured as text at the time of the action.
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_id        UUID NOT NULL,
+  actor_email     TEXT NOT NULL,
+  action          TEXT NOT NULL,
+  target_id       UUID NOT NULL,
+  target_email    TEXT,
+  details         JSONB,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_course ON sessions(course_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_session ON attendance_records(session_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_student ON attendance_records(student_id);
 CREATE INDEX IF NOT EXISTS idx_qr_tokens_session ON qr_tokens(session_id);
 CREATE INDEX IF NOT EXISTS idx_offline_queue_unsynced ON offline_queue(student_id) WHERE synced_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_audit_log_target ON admin_audit_log(target_id);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created ON admin_audit_log(created_at DESC);

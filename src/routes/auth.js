@@ -3,6 +3,7 @@ const authService = require("../services/authService");
 const { rateLimit } = require("../middleware/rateLimit");
 const { getRedis } = require("../config/redis");
 const { isValidEmail, isValidPassword, SELF_REGISTERABLE_ROLES } = require("../utils/validators");
+const { requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -39,6 +40,33 @@ async function loginLimiterByEmail(req, res, next) {
   }
 }
 
+// Same idea as loginLimiterByEmail, but for endpoints where the caller
+// is already authenticated (so we key on their user id, not an email
+// field that may not exist in the request body — e.g. password change
+// doesn't send "email" at all, so re-using loginLimiterByEmail there
+// would silently key on an empty string and no-op).
+function accountLimiter(bucket, maxAttempts, windowSeconds) {
+  return async (req, res, next) => {
+    if (!req.user?.sub) return next(); // requireAuth should already have rejected this
+    try {
+      const redis = await getRedis();
+      const key = `ratelimit:${bucket}:${req.user.sub}`;
+      const count = await redis.incr(key);
+      if (count === 1) await redis.expire(key, windowSeconds);
+      if (count > maxAttempts) {
+        const ttl = await redis.ttl(key);
+        res.set("Retry-After", String(Math.max(ttl, 1)));
+        return res.status(429).json({ error: "too_many_attempts", retryAfterSeconds: Math.max(ttl, 1) });
+      }
+      next();
+    } catch (err) {
+      console.error("Account rate limiter error (failing open):", err.message);
+      next();
+    }
+  };
+}
+const passwordChangeLimiter = accountLimiter("password-change", 8, 15 * 60);
+
 router.post("/register", registerLimiter, async (req, res) => {
   const { name, email, password, role } = req.body;
   if (!name || !email || !password || !role) {
@@ -68,9 +96,35 @@ router.post("/login", loginLimiterByIp, loginLimiterByEmail, async (req, res) =>
   if (!email || !password) return res.status(400).json({ error: "missing_fields" });
 
   const result = await authService.login({ email: email.trim().toLowerCase(), password });
-  if (!result) return res.status(401).json({ error: "invalid_credentials" });
+  if (!result.success) {
+    const statusCode = result.reason === "deactivated" ? 403 : 401;
+    return res.status(statusCode).json({ error: result.reason });
+  }
 
-  res.json(result);
+  res.json({ token: result.token, user: result.user });
+});
+
+// requireAuth must run before passwordChangeLimiter, since the limiter
+// reads req.user.sub — order matters here.
+router.patch("/password", requireAuth, loginLimiterByIp, passwordChangeLimiter, async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: "missing_fields" });
+  }
+  if (!isValidPassword(newPassword)) {
+    return res.status(400).json({ error: "weak_password", minLength: 8 });
+  }
+
+  const success = await authService.changePassword({
+    userId: req.user.sub,
+    currentPassword,
+    newPassword,
+  });
+  if (!success) {
+    return res.status(401).json({ error: "current_password_incorrect" });
+  }
+
+  res.json({ status: "password_updated" });
 });
 
 module.exports = router;

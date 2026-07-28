@@ -2,6 +2,7 @@ const express = require("express");
 const pool = require("../config/db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { validateCheckin } = require("../services/validationService");
+const { parsePagination, paginationMeta } = require("../utils/pagination");
 
 const router = express.Router();
 
@@ -150,6 +151,28 @@ router.post("/sync", requireAuth, requireRole("student"), async (req, res) => {
   }
 
   res.json({ results });
+});
+
+// Student's own check-in history across every course they're enrolled in.
+router.get("/mine", requireAuth, requireRole("student"), async (req, res) => {
+  const { limit, offset } = parsePagination(req.query);
+  const { rows } = await pool.query(
+    `SELECT ar.id, ar.status, ar.scanned_at, ar.sync_source,
+            c.name AS course_name, s.starts_at AS session_starts_at,
+            COUNT(*) OVER() AS total_count
+     FROM attendance_records ar
+     JOIN sessions s ON s.id = ar.session_id
+     JOIN courses c ON c.id = s.course_id
+     WHERE ar.student_id = $1
+     ORDER BY ar.scanned_at DESC
+     LIMIT $2 OFFSET $3`,
+    [req.user.sub, limit, offset]
+  );
+  const total = rows.length > 0 ? parseInt(rows[0].total_count, 10) : 0;
+  res.json({
+    attendance: rows.map(({ total_count, ...rest }) => rest),
+    pagination: paginationMeta({ limit, offset, total }),
+  });
 });
 
 module.exports = router;

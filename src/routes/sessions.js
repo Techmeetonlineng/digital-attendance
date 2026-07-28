@@ -2,6 +2,7 @@ const express = require("express");
 const pool = require("../config/db");
 const qrService = require("../services/qrService");
 const { requireAuth, requireRole } = require("../middleware/auth");
+const { parsePagination, paginationMeta } = require("../utils/pagination");
 
 const router = express.Router();
 
@@ -87,16 +88,35 @@ router.patch("/:id/end", requireAuth, requireRole("instructor", "admin"), async 
 // Instructor's live roster for a session
 router.get("/:id/attendance", requireAuth, requireRole("instructor", "admin"), async (req, res) => {
   const { id } = req.params;
+
+  // This check was present on the sibling /:id/qr and /:id/end routes
+  // but missing here — meaning any instructor account could previously
+  // view any other instructor's full roster (student names and emails)
+  // just by knowing or guessing a session UUID. Found and fixed during
+  // a consolidation pass; see README for the full writeup.
+  const sessionResult = await pool.query(`SELECT instructor_id FROM sessions WHERE id = $1`, [id]);
+  if (sessionResult.rows.length === 0) return res.status(404).json({ error: "session_not_found" });
+  if (sessionResult.rows[0].instructor_id !== req.user.sub && req.user.role !== "admin") {
+    return res.status(403).json({ error: "forbidden" });
+  }
+
+  const { limit, offset } = parsePagination(req.query);
   const { rows } = await pool.query(
     `SELECT ar.id, ar.status, ar.reject_reason, ar.scanned_at, ar.sync_source,
-            u.name AS student_name, u.email AS student_email
+            u.name AS student_name, u.email AS student_email,
+            COUNT(*) OVER() AS total_count
      FROM attendance_records ar
      JOIN users u ON u.id = ar.student_id
      WHERE ar.session_id = $1
-     ORDER BY ar.scanned_at ASC`,
-    [id]
+     ORDER BY ar.scanned_at ASC
+     LIMIT $2 OFFSET $3`,
+    [id, limit, offset]
   );
-  res.json({ attendance: rows });
+  const total = rows.length > 0 ? parseInt(rows[0].total_count, 10) : 0;
+  res.json({
+    attendance: rows.map(({ total_count, ...rest }) => rest),
+    pagination: paginationMeta({ limit, offset, total }),
+  });
 });
 
 module.exports = router;

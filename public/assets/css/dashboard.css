@@ -1,0 +1,269 @@
+.content {
+  padding: 30px;
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  color: var(--text-light);
+  margin-bottom: 30px;
+}
+
+/* ==========================
+   Dashboard Grid
+========================== */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+/* ==========================
+   Panel
+========================== */
+
+.panel {
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panel-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ==========================
+   Quick Actions
+========================== */
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+  padding: 18px;
+  cursor: pointer;
+  transition: 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.action-btn:hover {
+  background: var(--primary-dark);
+  transform: translateY(-3px);
+}
+
+/* ==========================
+   System Status
+========================== */
+
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status {
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.online {
+  background: rgba(34, 197, 94, 0.15);
+  color: #16a34a;
+}
+
+.offline {
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+}
+
+/* ==========================
+   Table
+========================== */
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.attendance-table thead {
+  background: #f8fafc;
+}
+
+.attendance-table th {
+  text-align: left;
+  padding: 15px;
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+.attendance-table td {
+  padding: 16px 15px;
+  border-top: 1px solid #edf2f7;
+  font-size: 15px;
+}
+
+.attendance-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+/* ==========================
+   Action Buttons
+========================== */
+
+.table-btn {
+  border: none;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  transition: 0.25s;
+  margin-right: 8px;
+}
+
+.table-btn.edit {
+  background: #eef2ff;
+  color: var(--primary);
+}
+
+.table-btn.delete {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.table-btn:hover {
+  transform: scale(1.08);
+}
+
+/* ==========================
+   Responsive
+========================== */
+
+@media (max-width: 992px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 20px;
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* ===========================
+   MODAL
+=========================== */
+
+.modal {
+  display: none;
+
+  position: fixed;
+
+  top: 0;
+
+  left: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  justify-content: center;
+
+  align-items: center;
+
+  z-index: 9999;
+}
+
+.modal-content {
+  width: 500px;
+
+  background: #fff;
+
+  border-radius: 12px;
+
+  padding: 25px;
+}
+
+.modal-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 20px;
+}
+
+.close {
+  font-size: 28px;
+
+  cursor: pointer;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+
+  margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+
+  padding: 12px;
+
+  border: 1px solid #ddd;
+
+  border-radius: 8px;
+}

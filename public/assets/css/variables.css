@@ -1,0 +1,89 @@
+:root {
+  /* ===========================
+       COLORS
+    ============================ */
+
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+
+  --secondary: #3b82f6;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  --sidebar: #0f172a;
+  --sidebar-hover: #1e293b;
+
+  --background: #f8fafc;
+  --surface: #ffffff;
+
+  --text: #1e293b;
+  --text-light: #64748b;
+
+  --border: #e2e8f0;
+
+  /* ===========================
+       TYPOGRAPHY
+    ============================ */
+
+  --font-family: "Inter", sans-serif;
+
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 22px;
+  --font-2xl: 28px;
+  --font-3xl: 36px;
+
+  /* ===========================
+       SPACING
+    ============================ */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* ===========================
+       BORDER RADIUS
+    ============================ */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* ===========================
+       SHADOWS
+    ============================ */
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+
+  --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.12);
+
+  /* ===========================
+       SIDEBAR
+    ============================ */
+
+  --sidebar-width: 260px;
+  --sidebar-collapse: 85px;
+
+  /* ===========================
+       NAVBAR
+    ============================ */
+
+  --navbar-height: 72px;
+
+  /* ===========================
+       TRANSITIONS
+    ============================ */
+
+  --transition: 0.3s ease;
+}

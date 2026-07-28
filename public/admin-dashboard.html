@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Admin Dashboard | QR Attendance System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <link rel="stylesheet" href="assets/css/variables.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/sidebar.css" />
+    <link rel="stylesheet" href="assets/css/navbar.css" />
+    <link rel="stylesheet" href="assets/css/cards.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/modal.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- ================= SIDEBAR ================= -->
+
+      <aside class="sidebar">
+        <div class="logo">QR Attendance</div>
+
+        <nav class="menu">
+          <a href="#" class="active">
+            <i class="bi bi-grid-fill"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="#">
+            <i class="bi bi-people-fill"></i>
+            <span>Users</span>
+          </a>
+
+          <a href="#">
+            <i class="bi bi-book-fill"></i>
+            <span>Courses</span>
+          </a>
+
+          <a href="#">
+            <i class="bi bi-qr-code-scan"></i>
+            <span>Sessions</span>
+          </a>
+
+          <a href="#">
+            <i class="bi bi-bar-chart-fill"></i>
+            <span>Reports</span>
+          </a>
+
+          <a href="#">
+            <i class="bi bi-gear-fill"></i>
+            <span>Settings</span>
+          </a>
+
+          <a href="#" id="logoutBtn">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- ================= MAIN ================= -->
+
+      <main class="main-content">
+        <header class="navbar">
+          <div class="nav-left">
+            <h2>Admin Dashboard</h2>
+          </div>
+
+          <div class="nav-right">
+            <span id="currentDate"></span>
+
+            <i class="bi bi-bell-fill notification-icon"></i>
+
+            <div class="profile">
+              <span id="adminName">A</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="content">
+          <h1 class="page-title">
+            Welcome Back,
+
+            <span id="adminFullName">Administrator</span>
+          </h1>
+
+          <p class="page-subtitle">QR Attendance Management System</p>
+
+          <!-- ================= CARDS ================= -->
+
+          <div class="cards">
+            <div class="card">
+              <div class="card-icon">
+                <i class="bi bi-people-fill"></i>
+              </div>
+
+              <div>
+                <div class="card-title">Students</div>
+
+                <div class="card-value" id="totalStudents">0</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">
+                <i class="bi bi-person-workspace"></i>
+              </div>
+
+              <div>
+                <div class="card-title">Instructors</div>
+
+                <div class="card-value" id="totalInstructors">0</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">
+                <i class="bi bi-book-fill"></i>
+              </div>
+
+              <div>
+                <div class="card-title">Courses</div>
+
+                <div class="card-value" id="totalCourses">0</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">
+                <i class="bi bi-qr-code"></i>
+              </div>
+
+              <div>
+                <div class="card-title">Active Sessions</div>
+
+                <div class="card-value" id="activeSessions">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= QUICK ACTIONS ================= -->
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Quick Actions</h3>
+              </div>
+
+              <div class="quick-actions">
+                <button class="action-btn" id="addUserBtn">
+                  <i class="bi bi-person-plus-fill"></i>
+
+                  Add User
+                </button>
+
+                <button class="action-btn" id="newCourseBtn">
+                  <i class="bi bi-book-half"></i>
+
+                  Add Course
+                </button>
+
+                <button class="action-btn" id="createSessionBtn">
+                  <i class="bi bi-qr-code"></i>
+
+                  Create Session
+                </button>
+
+                <button class="action-btn" id="viewReportsBtn">
+                  <i class="bi bi-bar-chart-fill"></i>
+
+                  Reports
+                </button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>System Status</h3>
+              </div>
+
+              <div class="status-list">
+                <div class="status-item">
+                  <span>API Server</span>
+
+                  <span class="status online"> Online </span>
+                </div>
+
+                <div class="status-item">
+                  <span>Database</span>
+
+                  <span class="status online"> Connected </span>
+                </div>
+
+                <div class="status-item">
+                  <span>Redis</span>
+
+                  <span class="status online"> Running </span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
+<!-- ================= USERS ================= -->
+
+<section class="panel">
+
+<div class="panel-header">
+
+  <h3>Users</h3>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="attendance-table">
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+
+<th>Email</th>
+
+<th>Role</th>
+
+<th>Status</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="usersTable">
+
+<tr>
+
+<td colspan="5">
+
+Loading users...
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+<!-- ================= COURSES ================= -->
+
+<section class="panel">
+
+<div class="panel-header">
+
+<h3>Courses</h3>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="attendance-table">
+
+<thead>
+
+<tr>
+
+<th>Course</th>
+
+<th>Instructor</th>
+
+<th>Created</th>
+
+<th width="180">
+
+Actions
+
+</th>
+
+</tr>
+
+</thead>
+
+<tbody id="coursesTable">
+
+<tr>
+
+<td colspan="4">
+
+Loading courses...
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</section>
+
+<!-- ================= Sessions ================= -->
+
+<section class="panel">
+
+    <div class="panel-header">
+
+        <h3>Attendance Sessions</h3>
+
+        <button class="action-btn" id="newSessionBtn">
+
+            <i class="bi bi-plus-circle"></i>
+
+            New Session
+
+        </button>
+
+    </div>
+
+    <table class="attendance-table">
+
+        <thead>
+
+            <tr>
+
+                <th>Course</th>
+
+                <th>Start Time</th>
+
+                <th>End Time</th>
+
+                <th>Status</th>
+
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="sessionsTable">
+
+            <tr>
+
+                <td colspan="5">Loading...</td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</section>
+
+<!-- ================= SESSION MODAL ================= -->
+
+<div id="sessionModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h3>Create Attendance Session</h3>
+
+            <span class="close" id="closeSessionModal">&times;</span>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label>Course</label>
+
+                <select id="sessionCourse">
+
+                    <option value="">Select Course</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Start Time</label>
+
+                <input type="datetime-local" id="sessionStart">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>End Time</label>
+
+                <input type="datetime-local" id="sessionEnd">
+
+            </div>
+
+            <button id="saveSessionBtn" class="action-btn">
+
+                Create Session
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</main>
+
+</div>
+
+<!-- ================= CREATE / EDIT COURSE MODAL ================= -->
+
+<div class="modal" id="courseModal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h3 id="courseModalTitle">
+
+Create Course
+
+</h3>
+
+<button class="close" id="closeCourseModal">
+
+&times;
+
+</button>
+
+</div>
+
+<div class="modal-body">
+
+<div class="form-group">
+
+<label>
+
+Course Name
+
+</label>
+
+<input
+type="text"
+id="courseName"
+placeholder="Enter course name">
+
+</div>
+
+<div class="form-group">
+
+<label>
+
+Instructor
+
+</label>
+
+<select id="courseInstructor">
+
+<option value="">
+
+Select Instructor
+
+</option>
+
+</select>
+
+</div>
+
+<div class="modal-footer">
+
+<button
+class="action-btn"
+id="saveCourseBtn">
+
+Save Course
+
+</button>
+
+<button
+class="btn btn-secondary"
+id="cancelCourseBtn">
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ================= USER MODAL ================= -->
+
+<div class="modal" id="userModal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h3 id="userModalTitle">
+
+Add User
+
+</h3>
+
+<button
+class="close"
+id="closeUserModal">
+
+&times;
+
+</button>
+
+</div>
+
+<div class="modal-body">
+
+<div class="form-group">
+
+<label>Full Name</label>
+
+<input
+type="text"
+id="userName">
+
+</div>
+
+<div class="form-group">
+
+<label>Email</label>
+
+<input
+type="email"
+id="userEmail">
+
+</div>
+
+<div class="form-group">
+
+<label>Password</label>
+
+<input
+type="password"
+id="userPassword">
+
+</div>
+
+<div class="form-group">
+
+<label>Role</label>
+
+<select id="userRole">
+
+<option value="student">
+
+Student
+
+</option>
+
+<option value="instructor">
+
+Instructor
+
+</option>
+
+<option value="admin">
+
+Admin
+
+</option>
+
+</select>
+
+</div>
+
+<div class="modal-footer">
+
+<button
+class="action-btn"
+id="saveUserBtn">
+
+Save User
+
+</button>
+
+<button
+class="btn btn-secondary"
+id="cancelUserBtn">
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/admin.js"></script>
+
+</body>
+</html>
