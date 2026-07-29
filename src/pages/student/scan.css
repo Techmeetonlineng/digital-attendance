@@ -1,0 +1,31 @@
+.viewfinder {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1 / 1;
+  margin: 24px 0;
+  background: var(--ink);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.viewfinder video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.viewfinder .corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--accent);
+}
+.viewfinder .tl { top: 14px; left: 14px; border-right: none; border-bottom: none; }
+.viewfinder .tr { top: 14px; right: 14px; border-left: none; border-bottom: none; }
+.viewfinder .bl { bottom: 14px; left: 14px; border-right: none; border-top: none; }
+.viewfinder .br { bottom: 14px; right: 14px; border-left: none; border-top: none; }
+
+.pending-note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--warning);
+}

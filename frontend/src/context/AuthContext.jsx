@@ -3,16 +3,13 @@ import { apiFetch, getToken, setToken } from "../api/client";
 
 const AuthContext = createContext(null);
 
-// The backend doesn't expose a "who am I" endpoint, so the user object
-// is decoded from the JWT payload itself (id/role/name/email are all
-// in there — see authService.login on the backend) and cached
-// alongside the token. This avoids an extra round trip on every page
-// load while still surviving a refresh.
+// Cached alongside the token in sessionStorage — same per-tab scoping
+// reasoning as the token itself (see api/client.js).
 const USER_KEY = "attendance_user";
 
 function loadCachedUser() {
   try {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = sessionStorage.getItem(USER_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -25,8 +22,8 @@ export function AuthProvider({ children }) {
 
   const persist = useCallback((token, nextUser) => {
     setToken(token);
-    if (nextUser) localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
-    else localStorage.removeItem(USER_KEY);
+    if (nextUser) sessionStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    else sessionStorage.removeItem(USER_KEY);
     setUser(nextUser);
   }, []);
 

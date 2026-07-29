@@ -64,16 +64,22 @@ router.post(
   },
 );
 
-// Instructor lists their own courses
+// Instructor lists their own courses. An admin isn't the instructor_id
+// on any course themselves, so filtering by req.user.sub for them
+// would always return an empty list — admins get every course instead.
 router.get(
   "/",
   requireAuth,
   requireRole("instructor", "admin"),
   async (req, res) => {
-    const { rows } = await pool.query(
-      `SELECT * FROM courses WHERE instructor_id = $1 ORDER BY created_at DESC`,
-      [req.user.sub],
-    );
+    const query =
+      req.user.role === "admin"
+        ? { text: `SELECT * FROM courses ORDER BY created_at DESC`, values: [] }
+        : {
+            text: `SELECT * FROM courses WHERE instructor_id = $1 ORDER BY created_at DESC`,
+            values: [req.user.sub],
+          };
+    const { rows } = await pool.query(query.text, query.values);
     res.json({ courses: rows });
   },
 );
@@ -239,6 +245,45 @@ router.get(
     const total = rows.length > 0 ? parseInt(rows[0].total_count, 10) : 0;
     res.json({
       enrollments: rows.map(({ total_count, ...rest }) => rest),
+      pagination: paginationMeta({ limit, offset, total }),
+    });
+  },
+);
+
+// List a course's sessions, most recent first. Complements
+// GET /sessions/:id — that fetches one session by id, this is how a
+// client discovers which ids exist for a course in the first place
+// (there was previously no way to do that at all).
+router.get(
+  "/:id/sessions",
+  requireAuth,
+  requireRole("instructor", "admin"),
+  async (req, res) => {
+    const { id } = req.params;
+    const course = await pool.query(`SELECT * FROM courses WHERE id = $1`, [
+      id,
+    ]);
+    if (course.rows.length === 0)
+      return res.status(404).json({ error: "course_not_found" });
+    if (
+      course.rows[0].instructor_id !== req.user.sub &&
+      req.user.role !== "admin"
+    ) {
+      return res.status(403).json({ error: "forbidden" });
+    }
+
+    const { limit, offset } = parsePagination(req.query);
+    const { rows } = await pool.query(
+      `SELECT s.*, COUNT(*) OVER() AS total_count
+     FROM sessions s
+     WHERE s.course_id = $1
+     ORDER BY s.starts_at DESC
+     LIMIT $2 OFFSET $3`,
+      [id, limit, offset],
+    );
+    const total = rows.length > 0 ? parseInt(rows[0].total_count, 10) : 0;
+    res.json({
+      sessions: rows.map(({ total_count, ...rest }) => rest),
       pagination: paginationMeta({ limit, offset, total }),
     });
   },

@@ -41,6 +41,23 @@ router.post("/", requireAuth, requireRole("instructor", "admin"), async (req, re
   res.status(201).json({ session: rows[0] });
 });
 
+// Fetch a single session's own details (geo, radius, ends_at). Added
+// because none of the other session routes return this on their own —
+// a client that only has a session id (e.g. after a page reload) had
+// no way to look it back up.
+router.get("/:id", requireAuth, requireRole("instructor", "admin"), async (req, res) => {
+  const { id } = req.params;
+
+  const { rows } = await pool.query(`SELECT * FROM sessions WHERE id = $1`, [id]);
+  const session = rows[0];
+  if (!session) return res.status(404).json({ error: "session_not_found" });
+  if (session.instructor_id !== req.user.sub && req.user.role !== "admin") {
+    return res.status(403).json({ error: "forbidden" });
+  }
+
+  res.json({ session });
+});
+
 // Instructor requests a fresh QR token for an active session.
 // The dashboard should call this on a timer (every ttlSeconds) to keep
 // the displayed code rotating.

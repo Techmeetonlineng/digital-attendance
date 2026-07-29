@@ -18,9 +18,31 @@ React + Vite SPA for the `qr-attendance-system` backend.
 
 ## What's *not* here yet
 
-Every page under `src/pages/student`, `src/pages/instructor`, and
-`src/pages/admin` is a stub. The scan flow, live QR display, rosters,
-reports, and admin user management are the next phases.
+Everything planned for this phase is wired up: auth, student
+scan/history, instructor courses/sessions/reports, admin
+users/courses/audit-log, and a shared settings page for password
+changes — all against the real backend endpoints, not mocked data.
+
+## Backend fixes included
+
+This build assumes the two backend fixes from `backend-fixes/` are
+applied (`GET /courses` now works for admins; `GET /sessions/:id` and
+`GET /courses/:id/sessions` now exist). The instructor Sessions page
+uses `GET /sessions/:id` to refresh session details after a reload,
+falling back to a `localStorage` cache only if that call fails
+(offline, etc.) — not because the endpoint is missing anymore.
+
+## Known backend gap: no way to re-fetch a session
+
+*(resolved — see above)*
+
+## Testing multiple accounts at once
+
+Login state lives in `sessionStorage`, not `localStorage` — scoped per
+browser tab. Open a student in one tab, an instructor in another, and
+an admin in a third, and each stays logged in independently. Closing a
+tab ends that tab's session (same as the JWT just expiring); it
+doesn't log out your other tabs.
 
 ## Setup
 

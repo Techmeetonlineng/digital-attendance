@@ -19,6 +19,8 @@ const NAV_BY_ROLE = {
   ],
 };
 
+const SETTINGS_LINK = { to: "/settings", label: "Settings" };
+
 export default function Layout() {
   const { user, logout } = useAuth();
   const items = NAV_BY_ROLE[user?.role] || [];
@@ -44,6 +46,12 @@ export default function Layout() {
               {item.label}
             </NavLink>
           ))}
+          <NavLink
+            to={SETTINGS_LINK.to}
+            className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+          >
+            {SETTINGS_LINK.label}
+          </NavLink>
         </nav>
 
         <div className="sidebar-footer">
